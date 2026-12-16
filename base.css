@@ -1,0 +1,55 @@
+/* Tokens de plataforma y marco de página.
+   En el panel original estos valores los pone el entorno de Claude;
+   aquí se fijan para que la versión estática se vea igual. */
+:root{
+  --color-bg:#ffffff;
+  --color-fg:#141413;
+  --color-fg-muted:#8d8d88;
+  --color-border-line:#ebebe8;
+  --color-panel:#ffffff;
+  --color-ok:#1f6b37;
+  --color-bad:#b3352b;
+  --color-warn:#a1690f;
+
+  --cds-border:#ebebe8;
+  --cds-radius:12px;
+  --cds-font-weight-medium:500;
+  --cds-surface-popover:#ffffff;
+  --cds-text-secondary:#8d8d88;
+  --cds-shadow-popover:0 10px 28px rgba(20,20,19,.12);
+
+  --cds-chart-grid:#ededea;
+  --cds-chart-muted:#b9b9b4;
+  --cds-chart-reference:#9c9c96;
+}
+html,body{margin:0;padding:0}
+body{
+  background:#f9f9f9;
+  color:var(--color-fg);
+  font-family:Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+#dash-root{padding:20px 18px 40px}
+
+/* Hueco gris mientras una cifra no está puesta. En la versión estática
+   los datos están ya cargados, así que apenas se ve. */
+.dash-skeleton{
+  color:transparent !important;
+  background:linear-gradient(90deg,#efefec 25%,#f6f6f4 37%,#efefec 63%);
+  background-size:400% 100%;
+  border-radius:6px;
+  animation:dash-sk 1.4s ease infinite;
+}
+@keyframes dash-sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+
+@media print{
+  body{background:#fff}
+  #dash-root{padding:0}
+}
+
+/* Banda que avisa de que esto es una foto fija y no el panel en vivo. */
+.pe-aviso{font-family:Arial,Helvetica,sans-serif; font-size:11.5px; line-height:1.4;
+  color:#6f6a5f; background:#fbf6ea; border:1px solid #ecdfbf; border-radius:8px;
+  padding:8px 12px; margin:0 0 16px}
+.pe-aviso b{color:#5c5547}
+@media print{.pe-aviso{background:none}}

@@ -1,0 +1,156 @@
+/* Atache · panel multicanal. Todo cuelga de .at para no tocar el resto del documento. */
+.at{
+  --at-oro:#A8864E; --at-oro-soft:#8A6D3B;
+  --at-web:#4F7FA8; --at-amz:#C08A3E; --at-b2b:#6B7F4F; --at-otros:#8F757A;
+  --font-anthropic-sans:Arial, Helvetica, sans-serif; --font-anthropic-serif:Arial, Helvetica, sans-serif;
+  color:var(--color-fg); font-family:var(--font-anthropic-sans);
+  font-size:14px; line-height:1.45;
+}
+.at *{box-sizing:border-box}
+.at [hidden]{display:none !important}
+.at a{color:var(--at-oro-soft); text-decoration:none; border-bottom:1px solid color-mix(in srgb,var(--at-oro) 35%,transparent)}
+.at-pos{color:var(--color-ok)}
+.at-neg{color:var(--color-bad)}
+.at-vacio{color:var(--color-fg-muted); font-size:12.5px; padding:10px 0; margin:0; list-style:none}
+
+/* cabecera y pestañas */
+.at-top{display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  padding-bottom:12px; border-bottom:1px solid var(--color-border-line); margin-bottom:4px}
+.at-marca{flex:1; min-width:160px}
+.at-t{font-size:14px; letter-spacing:.02em; font-weight:var(--cds-font-weight-medium)}
+.at-s{font-size:11px; color:var(--color-fg-muted); letter-spacing:.06em; text-transform:uppercase; margin-top:2px}
+.at-tabs{display:flex; gap:4px; flex-wrap:wrap}
+.at-tabs button{font:inherit; background:none; border:none; color:var(--color-fg-muted);
+  font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; padding:9px 13px;
+  cursor:pointer; border-radius:8px; font-weight:600}
+.at-tabs button:hover{color:var(--color-fg)}
+.at-tabs button.on{color:var(--color-bg); background:var(--color-fg)}
+.at-dd{position:relative; display:flex}
+.at-ddmenu{display:none; position:absolute; top:100%; right:0; min-width:190px; z-index:60;
+  background:var(--color-bg); border:1px solid var(--color-border-line); border-radius:10px;
+  padding:6px; flex-direction:column; gap:2px; box-shadow:var(--cds-shadow-popover)}
+.at-dd:hover .at-ddmenu, .at-dd.open .at-ddmenu, .at-dd:focus-within .at-ddmenu{display:flex}
+.at-ddmenu button{text-align:left; width:100%; white-space:nowrap}
+
+.at-main{padding:26px 0 40px}
+.at-eyebrow{font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--color-fg-muted)}
+.at-h2{font-size:28px; font-weight:400; font-family:var(--font-anthropic-serif); margin:6px 0 4px; line-height:1.1}
+.at-lead{font-size:13.5px; color:var(--color-fg-muted); max-width:78ch; margin:0 0 24px}
+
+/* hero */
+.at-hero{display:grid; grid-template-columns:1fr 1.15fr; gap:40px; align-items:center; margin:8px 0 40px}
+.at-bignum{font-family:var(--font-anthropic-serif); font-size:84px; line-height:.95;
+  color:var(--at-oro); margin-top:10px; font-variant-numeric:tabular-nums}
+.at-herolab{font-size:12px; letter-spacing:.14em; text-transform:uppercase; margin-top:14px}
+.at-claim{font-size:15px; color:var(--color-fg-muted); line-height:1.55; max-width:46ch; margin:14px 0 0}
+.at-claim b{color:var(--color-fg); font-weight:600; white-space:nowrap}
+
+.at-card,.at-chartbox,.at-kpi{background:var(--color-panel); border:1px solid var(--color-border-line);
+  border-radius:var(--cds-radius)}
+.at-chartbox{padding:20px 22px}
+.at-ct{font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--color-fg-muted); margin-bottom:8px}
+.at-chart{position:relative; min-height:240px}
+.at-chart svg{display:block; max-width:100%}
+.at-tick text, .at-tick{fill:var(--cds-text-secondary); font-size:10.5px}
+.at-tip{position:absolute; pointer-events:none; background:var(--cds-surface-popover);
+  border:1px solid var(--cds-border); border-radius:8px; padding:7px 10px; font-size:11.5px;
+  box-shadow:var(--cds-shadow-popover); display:flex; flex-direction:column; gap:2px; min-width:150px; z-index:5}
+.at-tip b{text-transform:uppercase; letter-spacing:.1em; font-size:10px}
+.at-tip span{color:var(--cds-text-secondary)}
+.at-leg{display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:12px; font-size:11.5px}
+.at-leg span{display:flex; align-items:center; gap:6px}
+.at-dot{width:9px; height:9px; border-radius:50%; flex:none; display:inline-block; background:var(--color-fg-muted)}
+.at-d-web{background:var(--at-web)} .at-d-amz{background:var(--at-amz)}
+.at-d-b2b{background:var(--at-b2b)} .at-d-linea{width:16px;height:0;border-radius:0;background:none;border-top:2px dashed var(--color-fg-muted)}
+
+/* tarjetas */
+.at-kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin-bottom:18px}
+.at-kpi{position:relative; overflow:hidden; padding:17px 18px 15px}
+.at-kpi.at-acc::before{content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--at-oro)}
+.at-k{font-size:10px; letter-spacing:.13em; text-transform:uppercase; color:var(--color-fg-muted)}
+.at-v{font-size:26px; margin-top:7px; line-height:1.05; font-variant-numeric:tabular-nums; min-height:28px}
+.at-d{font-size:11.5px; margin-top:6px; font-weight:600; color:var(--color-fg-muted)}
+.at-nota{font-size:11.5px; color:var(--color-fg-muted); line-height:1.55; margin:0 0 30px; max-width:110ch}
+.at-grid2{display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-bottom:22px}
+.at-card{padding:24px; margin-bottom:22px; min-width:0}
+.at-grid2 .at-card{margin-bottom:0}
+.at-card h3{font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--at-oro-soft);
+  margin:0 0 4px; font-weight:600}
+.at-sub{font-size:12.5px; color:var(--color-fg-muted); margin:0 0 16px; line-height:1.5}
+
+/* tablas */
+.at-tw{overflow-x:auto}
+.at-tabla{width:100%; border-collapse:collapse; font-size:12.5px}
+.at-tabla th{font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--color-fg-muted);
+  text-align:left; font-weight:600; padding:8px 10px; border-bottom:1px solid var(--color-border-line); white-space:nowrap}
+.at-tabla th.at-r{text-align:right}
+.at-tabla td{padding:8px 10px; border-bottom:1px solid color-mix(in srgb,var(--color-border-line) 60%,transparent);
+  vertical-align:top}
+.at-tabla td.at-n{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+.at-tabla tr.at-total td{font-weight:700; border-top:1px solid var(--color-border-line)}
+.at-chip{display:inline-block; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase;
+  padding:3px 9px; border-radius:12px; font-weight:700; white-space:nowrap;
+  color:var(--color-fg-muted); background:color-mix(in srgb,var(--color-fg) 7%,transparent)}
+.at-c-ok,.at-c-creciendo,.at-c-nuevo,.at-c-nuevo-canal{color:var(--color-ok); background:color-mix(in srgb,var(--color-ok) 13%,transparent)}
+.at-c-estable{color:var(--color-fg-muted); background:color-mix(in srgb,var(--color-fg) 7%,transparent)}
+.at-c-recuperar{color:var(--color-warn); background:color-mix(in srgb,var(--color-warn) 15%,transparent)}
+.at-c-declive,.at-c-inactivo,.at-c-alerta{color:var(--color-bad); background:color-mix(in srgb,var(--color-bad) 13%,transparent)}
+.at-c-si{color:var(--color-ok); background:color-mix(in srgb,var(--color-ok) 13%,transparent)}
+.at-c-no{color:var(--color-fg-muted); background:color-mix(in srgb,var(--color-fg) 7%,transparent)}
+
+/* barras de concentración */
+.at-conc{display:flex; align-items:center; gap:11px; margin:10px 0; font-size:12.5px}
+.at-rank{width:20px; height:20px; border-radius:50%; background:var(--at-oro-soft); color:#fff;
+  font-size:10.5px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none}
+.at-nm{width:128px; flex:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.at-bar{flex:1; height:16px; background:color-mix(in srgb,var(--color-fg) 7%,transparent); border-radius:8px; overflow:hidden; min-width:40px}
+.at-bar>span{display:block; height:100%; border-radius:8px; background:var(--at-oro)}
+.at-pc{width:54px; text-align:right; flex:none; font-weight:600; font-variant-numeric:tabular-nums}
+
+/* subpestañas */
+.at-subtabs{display:flex; gap:4px; flex-wrap:wrap; margin-bottom:22px;
+  border-bottom:1px solid var(--color-border-line); padding-bottom:10px}
+.at-subtabs button{font:inherit; background:none; border:1px solid transparent; color:var(--color-fg-muted);
+  font-size:11px; letter-spacing:.12em; text-transform:uppercase; padding:7px 12px; cursor:pointer;
+  border-radius:8px; font-weight:600}
+.at-subtabs button.on{color:var(--color-fg); border-color:var(--color-border-line); background:var(--color-panel)}
+
+/* fichas de ecommerce */
+.at-fichas{display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:14px; min-height:120px}
+.at-ficha{background:var(--color-panel); border:1px solid var(--color-border-line);
+  border-radius:var(--cds-radius); padding:18px 19px; display:flex; flex-direction:column; gap:10px}
+.at-fcab{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+.at-fnom{font-size:15px; font-weight:600; line-height:1.3}
+.at-fsoc{font-size:11px; color:var(--color-fg-muted); margin-top:3px}
+.at-fcifras{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;
+  padding-top:11px; border-top:1px solid var(--color-border-line)}
+.at-fv{font-size:21px; font-variant-numeric:tabular-nums}
+.at-fv.at-sm{font-size:14px; color:var(--color-fg-muted)}
+.at-fl{font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--color-fg-muted)}
+.at-fdelta{margin-left:auto; font-size:12.5px; font-weight:700; color:var(--color-fg-muted)}
+.at-festado{font-size:12px; line-height:1.5}
+.at-fmeta{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center;
+  font-size:11px; color:var(--color-fg-muted)}
+.at-fprox{font-size:11.5px; line-height:1.5; padding-top:9px; border-top:1px dashed var(--color-border-line)}
+.at-fprox b{color:var(--color-fg)}
+.at-fdet{font-size:11.5px; color:var(--color-fg-muted)}
+.at-fdet summary{cursor:pointer; color:var(--at-oro-soft); font-weight:600}
+.at-fdet p{margin:8px 0 0; line-height:1.55}
+
+.at-pend{border:1px dashed var(--color-border-line); border-radius:var(--cds-radius);
+  padding:28px; text-align:center; color:var(--color-fg-muted)}
+.at-pend h3{color:var(--at-oro-soft); font-size:12px; letter-spacing:.18em; text-transform:uppercase; margin:0 0 8px}
+.at-pend p{margin:0 auto; max-width:60ch; font-size:13px; line-height:1.55}
+
+@media (max-width:860px){
+  .at-hero,.at-grid2{grid-template-columns:1fr; gap:20px}
+  .at-bignum{font-size:60px}
+  .at-h2{font-size:23px}
+  .at-nm{width:96px}
+  .at-ddmenu{right:auto; left:0}
+}
+@media print{
+  .at-view{display:block !important; break-before:page}
+  .at-view:first-of-type{break-before:auto}
+  .at-tabs,.at-subtabs{display:none}
+}
