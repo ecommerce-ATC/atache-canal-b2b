@@ -1,18 +1,20 @@
 # ATACHE · Panel multicanal (copia estática)
 
-Copia del panel interno para publicar en GitHub Pages y que la pueda ver Atache.
-Mismo HTML, mismo CSS y mismo JavaScript que el panel original; lo único que
-cambia es de dónde salen los datos.
+Copia del panel interno para publicar y que la pueda ver Atache. Mismo HTML,
+mismo CSS y mismo JavaScript que el panel original; lo único que cambia es de
+dónde salen los datos.
 
-**Datos congelados el 16/12/2026 a las 17:30 (hora peninsular).** No se
+**Datos congelados el 22/12/2026 a las 16:45 (hora peninsular).** No se
 actualizan solos: para refrescarlos hay que volver a generar `datos.js`.
 
 ## Publicar
 
 1. Subir todo el contenido de esta carpeta a la raíz del repositorio.
-2. En *Settings → Pages*, servir desde la rama (`main`) y la carpeta `/ (root)`.
-3. El fichero `.nojekyll` ya está incluido; es necesario para que GitHub sirva
-   los ficheros tal cual.
+2. Lo sirve Netlify, que despliega solo al hacer commit (tarda un par de
+   minutos). `assets/video`, `netlify/edge-functions` y `netlify.toml` no se
+   tocan: son los que mantienen la contraseña de la web.
+3. El fichero `.nojekyll` no hace falta con Netlify, pero se deja por si algún
+   día se sirve desde GitHub Pages.
 
 No hace falta servidor ni compilación: es HTML, CSS y JS planos.
 
@@ -27,15 +29,30 @@ No hace falta servidor ni compilación: es HTML, CSS y JS planos.
 | `views.js` | Todos los dibujos: cifras, tablas y gráficos. Copia del panel. |
 | `ficha_data.js` | Fichas de e-retailer (versión de respaldo). Copia del panel. |
 | `dash.js` | Sustituto del entorno `dash`: sirve los datos congelados a los tres ficheros de arriba. |
-| `datos.js` | Las 17 fuentes del panel, congeladas. |
-| `datos/` | Las mismas fuentes, una por fichero, por si hay que revisarlas o regenerarlas. |
+| `datos.js` | Las 19 fuentes del panel y el detalle de las fichas de e-retailer, todo congelado y embebido. |
 | `d3.v7.min.js` | La librería de gráficos (d3 7.9.2), incluida para no depender de internet. |
+
+## Novedades de esta versión (22/12/2026)
+
+- Pestaña nueva **B2B → Catálogo**: qué referencias compra cada ecommerce y
+  cuáles no, con lo que factura cada una en el conjunto del canal.
+- La facturación del canal incluye ya a **Parafarmacia Campoamor** (cuenta
+  ALTOSOTO SALUD): el total de 2026 pasa a 274.372,85 €.
+- **Amazon va sin IVA**, igual que la web y el B2B, para que los tres canales
+  se puedan sumar.
+- Las fichas de ecommerce recogen los **once operadores** del radar de precios
+  y leen la gestión comercial del repaso del buzón, no de un texto fijo.
+- El detalle completo de las fichas de e-retailer va dentro de `datos.js`. En
+  la versión anterior `views.js` lo pedía por `fetch` a `datos/ficha_data.json`,
+  un fichero que no estaba en el repo, así que las fichas caían al respaldo
+  antiguo. Ahora son once ficheros sueltos y ninguna carpeta: se arrastran a la
+  raíz y ya está.
 
 ## Diferencias con el panel en vivo
 
 - **Los datos no se mueven.** En el panel, Shopify y los dos Excel de Drive
   (facturas y calendario promocional) se leen en vivo cada vez que se abre.
-  Aquí es la última lectura, la del 16/12 a las 17:30.
+  Aquí es la última lectura, la del 22/12 a las 16:45.
 - Por eso, textos del panel como «en vivo desde el Excel de Drive» o
   «web en vivo» siguen ahí tal cual, pero en esta copia no aplican. Para eso
   está la banda de aviso de arriba (se quita borrando el `div.pe-aviso` de
@@ -48,10 +65,15 @@ No hace falta servidor ni compilación: es HTML, CSS y JS planos.
   principio y al final (`(function () { ... })();`). En el panel cada script
   corre en su propio ámbito; aquí son ficheros sueltos y sin ese envoltorio
   chocarían entre sí. En `views.js` cambia además una línea: la que carga las
-  fichas de e-retailer, que ahora apunta a `datos/ficha_data.json`.
+  fichas de e-retailer, que ahora las lee de `datos.js` en vez de pedirlas por
+  `fetch` (así la página también abre con doble clic, sin servidor).
+- El panel declara una fuente más, `ecom_detalle`, que ningún dibujo usa: son
+  datos antiguos de las fichas que acabaron escritos dentro de `views.js`. No
+  se incluye aquí.
 
 ## Actualizar los datos más adelante
 
-Cada fuente de `datos/` es un JSON independiente. Basta con sustituir el que
-toque y volver a construir `datos.js` concatenando los 17 ficheros dentro de
-`window.PANEL_DATOS = { ... }`, con la misma clave que el nombre del fichero.
+`datos.js` declara dos objetos: `window.PANEL_DATOS`, con una clave por fuente
+del panel, y `window.FICHA_DATA_COMPLETA`, con el detalle de las fichas de
+e-retailer. Para refrescar los datos se regenera ese fichero entero desde el
+panel; el resto de ficheros no cambian salvo que se toque el panel.

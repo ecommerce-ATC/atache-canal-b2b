@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ATACHE · Panel multicanal</title>
-<meta name="description" content="Panel multicanal de ATACHE. Copia estática con los datos del 16/12/2026.">
+<meta name="description" content="Panel multicanal de ATACHE. Copia estática con los datos del 22/12/2026.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="base.css">
 </head>
 <body>
 <div id="dash-root">
-<div class="pe-aviso">Copia estática del panel interno de ATACHE. Datos congelados el <b>16/12/2026 a las 17:30</b> (hora peninsular): las cifras no se actualizan solas.</div>
+<div class="pe-aviso">Copia estática del panel interno de ATACHE. Datos congelados el <b>22/12/2026 a las 16:45</b> (hora peninsular): las cifras no se actualizan solas.</div>
 <meta name="dash-one-writer">
 <meta name="dash-form" content="dashboard">
 <link rel="stylesheet" href="app.css">
@@ -19,7 +19,7 @@
   <header class="at-top" id="at-top">
     <div class="at-marca">
       <div class="at-t">ATACHE · Panel multicanal</div>
-      <div class="at-s">Web en vivo · B2B y Amazon a <span data-draw="corte" data-source="precios_canal" data-field="fecha" data-fmt="fecha">—</span></div>
+      <div class="at-s">Web en vivo · B2B y Amazon a 22/12 · precios a <span data-draw="corte" data-source="precios_canal" data-field="fecha" data-fmt="fecha">—</span></div>
     </div>
     <nav class="at-tabs" id="at-tabs" aria-label="Secciones del panel">
       <button type="button" data-v="panorama" class="on">Panorama</button>
@@ -72,21 +72,29 @@
       <div class="at-kpi"><div class="at-k">Web 2026</div><div class="at-v dash-skeleton" data-draw="k_web26">—</div><div class="at-d dash-skeleton" data-draw="k_web_ped">—</div></div>
       <div class="at-kpi"><div class="at-k">Amazon sep–dic</div><div class="at-v dash-skeleton" data-draw="k_amz26">—</div><div class="at-d">export de Decada</div></div>
       <div class="at-kpi"><div class="at-k">B2B 2025 completo</div><div class="at-v dash-skeleton" data-draw="k_b2b25">—</div><div class="at-d">año cerrado</div></div>
-      <div class="at-kpi"><div class="at-k">Ecommerces activos</div><div class="at-v dash-skeleton" data-draw="k_necom">—</div><div class="at-d">con facturación en 2026</div></div>
+      <div class="at-kpi"><div class="at-k">Clientes del canal</div><div class="at-v dash-skeleton" data-draw="k_necom">—</div><div class="at-d">con facturación en 2026</div></div>
     </div>
 
-    <p class="at-nota">El B2B sale del Máster de clientes (export de facturación del ERP) y no está conectado en vivo todavía: se actualiza cuando subo el export. La web sí está en vivo contra Shopify, así que sus cifras se mueven solas: son las ventas netas de los informes de Shopify, descontados los descuentos y las devoluciones. Amazon cubre de septiembre a diciembre: hasta noviembre, de los exports de Merchant Spring que envía Decada; diciembre, leído directamente en Merchant Spring, del 1 al 16. Ojo al comparar: el B2B es lo que Atache factura a los e-retailers, mientras que web y Amazon son venta al público.</p>
+    <p class="at-nota">El B2B es la facturación del canal online entero, con todos los clientes: también los bloqueados y los que ya no colaboran, porque su facturación sigue siendo del canal. Donde sí se filtra es en la pestaña de Ecommerces, en el calendario y en las decisiones pendientes: ahí salen los once operadores que seguimos, y quedan fuera las tres cuentas bloqueadas (Aquatherapia, Farmasky y Farmacias Direct). En facturación y en el historial de comunicaciones siguen estando. Sale de Wolf y no está conectado en vivo todavía: se actualiza cuando subo el export. La web sí está en vivo contra Shopify, así que sus cifras se mueven solas: son las ventas netas de los informes de Shopify, descontados los descuentos y las devoluciones. Amazon cubre de septiembre a diciembre: hasta noviembre, de los exports de Merchant Spring que envía Decada; diciembre, leído directamente en Merchant Spring, del 1 al 22. Ojo al comparar: el B2B es lo que Atache factura a los e-retailers, mientras que web y Amazon son venta al público. Los tres canales van sin IVA: sell-in en el B2B, ventas netas de Shopify en la web y, en Amazon, la base sin IVA — Merchant Spring las da con IVA y aquí se dividen entre 1,21.</p>
 
     <div class="at-card" id="pan-comparativa">
       <h3>B2B 2026 vs 2025</h3>
-      <p class="at-sub">Dos cortes para comparar de forma justa: enero–noviembre (meses cerrados) y YTD a hoy. Fuente Wolf.</p>
+      <p class="at-sub">Tres cortes para comparar de forma justa: enero–noviembre (meses cerrados), del 1 al 22 de diciembre en los dos años, y el año hasta ese mismo corte. Canal completo, todos los clientes. Las cifras de 2025 son reales, leídas de Wolf el 22/12: no hay nada prorrateado.</p>
       <div data-draw="pan_comparativa" data-source="b2b_comparativa"></div>
+      <h3 style="margin-top:22px">Del 1 al 22 de diciembre, ecommerce a ecommerce</h3>
+      <p class="at-sub">Quién sostiene el corte de diciembre y quién ha dejado de aparecer respecto al año pasado. Todos los clientes del canal, colaboremos hoy con ellos o no.</p>
+      <div class="at-tw">
+        <table class="at-tabla" data-source="b2b_dic_detalle" data-row-key="cliente">
+          <thead><tr><th data-field="cliente">Ecommerce</th><th class="at-r" data-field="v26">1–22 dic 2026</th><th class="at-r" data-field="v25">1–22 dic 2025</th><th class="at-r" data-field="dif">Diferencia</th></tr></thead>
+          <tbody data-draw="pan_dic_detalle"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="at-grid2">
       <div class="at-card" id="pan-dependencia">
         <h3>¿De cuántos clientes depende el canal?</h3>
-        <p class="at-sub">Peso de cada ecommerce sobre la facturación B2B de 2026. Cuanto más repartido, más sano el canal.</p>
+        <p class="at-sub">Peso de cada cliente sobre la facturación B2B de 2026. Están todos los que facturan, colaboremos hoy con ellos o no: lo que mide es el riesgo de concentración del canal. Cuanto más repartido, más sano.</p>
         <div data-draw="pan_conc" data-source="b2b_clientes"></div>
       </div>
       <div class="at-card" id="pan-precios">
@@ -133,6 +141,51 @@
       </div>
     </div>
 
+    <div class="at-card" id="web-ads">
+      <div class="at-eyebrow">Google Ads · cuenta 386-355-7656</div>
+      <h3>Lo que invertimos en anuncios</h3>
+      <p class="at-sub">Las campañas de Google que llevan tráfico a atache.com, leídas directamente en Google Ads. La cuenta arrancó el <b>12/11/2026</b>, dos semanas después de abrir la tienda, con dos campañas: <b>ES | SHOP | ALL</b> (Shopping) y <b>Test Pmax</b> (Búsqueda). Diciembre va del 1 al 22, el mismo corte que el resto del panel.</p>
+
+      <div class="at-kpis" id="web-ads-kpis">
+        <div class="at-kpi at-acc"><div class="at-k">Inversión en publicidad</div><div class="at-v dash-skeleton" data-draw="wa_inv">—</div><div class="at-d dash-skeleton" data-draw="wa_inv_peso">—</div></div>
+        <div class="at-kpi"><div class="at-k">Ingreso atribuido a anuncios</div><div class="at-v dash-skeleton" data-draw="wa_valor">—</div><div class="at-d dash-skeleton" data-draw="wa_roas">—</div></div>
+        <div class="at-kpi"><div class="at-k">Conversiones</div><div class="at-v dash-skeleton" data-draw="wa_conv">—</div><div class="at-d dash-skeleton" data-draw="wa_coste_conv">—</div></div>
+        <div class="at-kpi"><div class="at-k">Clics</div><div class="at-v dash-skeleton" data-draw="wa_clics">—</div><div class="at-d dash-skeleton" data-draw="wa_cpc">—</div></div>
+      </div>
+
+      <p class="at-nota"><b data-draw="wa_alerta">—</b></p>
+
+      <div class="at-grid2">
+        <div class="at-card" id="web-ads-evolucion">
+          <h3>Inversión e ingreso por mes</h3>
+          <p class="at-sub">Barras: lo invertido ese mes. Línea: el ingreso que Google atribuye a esos anuncios.</p>
+          <div class="at-chart" data-draw="wa_serie" data-source="web_ads_mensual"></div>
+          <div class="at-leg"><span><i class="at-dot at-d-web"></i>Inversión</span><span><i class="at-dot at-d-linea"></i>Ingreso atribuido</span></div>
+        </div>
+        <div class="at-card" id="web-ads-mensual">
+          <h3>Mes a mes</h3>
+          <p class="at-sub">ROAS es el ingreso atribuido por cada euro invertido. «% venta web» es la parte de las ventas netas de la tienda de ese mes que se ha ido en anuncios.</p>
+          <div class="at-tw">
+            <table class="at-tabla" data-source="web_ads_mensual" data-row-key="ym">
+              <thead><tr><th data-field="mes">Mes</th><th class="at-r" data-field="inversion">Inversión</th><th class="at-r" data-field="valor_conv">Ingreso atrib.</th><th class="at-r" data-field="roas">ROAS</th><th class="at-r" data-field="conversiones">Conv.</th><th class="at-r" data-field="peso">% venta web</th></tr></thead>
+              <tbody data-draw="wa_mensual"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:22px">Por campaña</h3>
+      <p class="at-sub">Lo que ha hecho cada campaña en cada mes.</p>
+      <div class="at-tw">
+        <table class="at-tabla" data-source="web_ads" data-row-key="ym,campana">
+          <thead><tr><th data-field="mes">Mes</th><th data-field="campana">Campaña</th><th data-field="tipo">Tipo</th><th class="at-r" data-field="inversion">Inversión</th><th class="at-r" data-field="valor_conv">Ingreso atrib.</th><th class="at-r" data-field="conversiones">Conv.</th><th class="at-r" data-field="clics">Clics</th><th class="at-r" data-field="impresiones">Impresiones</th></tr></thead>
+          <tbody data-draw="wa_campanas"></tbody>
+        </table>
+      </div>
+
+      <p class="at-sub" style="margin-top:14px">El <b>ingreso atribuido</b> es lo que Google se apunta como venta generada por los anuncios, con su propia ventana de atribución. No es lo mismo que las ventas netas de Shopify de arriba y no hay que sumarlos: una venta puede estar en los dos sitios. Tampoco está conectado en vivo, igual que Amazon: no hay conector de Google Ads, así que las cifras se actualizan cuando entro a leerlas.</p>
+    </div>
+
     <div class="at-card" id="web-productos">
       <h3>Productos más vendidos en la web</h3>
       <p class="at-sub">2026 completo, por ventas netas.</p>
@@ -149,16 +202,17 @@
   <section id="amazon" class="at-view" hidden>
     <div class="at-eyebrow">Canal</div>
     <h2 class="at-h2">Amazon</h2>
-    <p class="at-lead">La cuenta la gestiona Decada (Eva), que trabaja con Merchant Spring. Septiembre, octubre y noviembre salen de sus exports mensuales; diciembre lo hemos leído nosotros en Merchant Spring con acceso propio, del 1 al 16. Todavía no está en vivo: hay que entrar a leerlo.</p>
+    <p class="at-lead">La cuenta la gestiona Decada (Eva), que trabaja con Merchant Spring. Septiembre, octubre y noviembre salen de sus exports mensuales; diciembre lo hemos leído nosotros en Merchant Spring con acceso propio, del 1 al 22. Las ventas van sin IVA, como las de la web y las del B2B. Todavía no está en vivo: hay que entrar a leerlo.</p>
 
     <div class="at-card" id="amz-novedades">
-      <div class="at-eyebrow">Decada · 11/12/2026</div>
+      <div class="at-eyebrow">Decada · 18/12/2026</div>
       <h3>Novedades de la cuenta</h3>
       <p class="at-sub">Resumen que nos ha enviado Eva (Decada). Las etiquetas «Pendiente Atache» marcan lo que nos toca a nosotros.</p>
       <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.65">
         <li><b>Descuento del 10 %:</b> la prueba de reducir un 10 % el precio en los productos en los que se había perdido la Buy Box ha funcionado y se ha recuperado. Decada revisará el resto del catálogo y aplicará este ajuste en los productos en los que sea necesario.</li>
         <li><b>Brand Store:</b> la tienda de marca ya está activa.</li>
-        <li><b>Nueva propuesta de catálogo:</b> ya está añadida en el RoadMap (filas 44 a 72). Hay que revisarla y confirmar qué productos entran en el primer Tier, que serán los que se trabajen durante diciembre. <span class="at-chip at-c-recuperar">Pendiente Atache</span></li>
+        <li><b>Catálogo:</b> los productos nuevos ya están añadidos en el RoadMap. El Tier 1 queda definido en las filas 44 a 52, y para empezar la subida Decada necesita las <b>imágenes</b> y las <b>fichas técnicas y comerciales</b> de esos productos. Las pasa Aaron.</li>
+        <li><b>Listado de buy box:</b> Eva lo ha dejado actualizado; las buy box están en la columna Q del listado.</li>
         <li><b>Incidencias:</b> Decada necesita las imágenes de seguridad de estos productos. <span class="at-chip at-c-recuperar">Pendiente Atache</span>
           <ul style="margin:4px 0 4px;padding-left:18px">
             <li>0640069 · Be Sun Make Up Light</li>
@@ -189,7 +243,7 @@
       </div>
       <div class="at-card" id="amz-mensual">
         <h3>Mes a mes</h3>
-        <p class="at-sub">ACOS compara la publicidad con las ventas que genera; TACOS, con las ventas totales del canal.</p>
+        <p class="at-sub">ACOS compara la publicidad con las ventas que genera; TACOS, con las ventas totales del canal. Los dos van sobre la venta sin IVA, así que no coinciden del todo con los que enseña Merchant Spring en pantalla: su TACOS usa la base sin IVA, pero su ACOS usa la venta atribuida con IVA. En diciembre, 89 € de publicidad sobre 250,04 € de base (302,55 € facturados) dan un TACOS del 35,6%, que es el 35,8% que muestra la herramienta.</p>
         <div class="at-tw">
           <table class="at-tabla" data-source="amazon_mensual" data-row-key="ym">
             <thead><tr><th data-field="mes">Mes</th><th class="at-r" data-field="ventas">Ventas</th><th class="at-r" data-field="uds">Uds</th><th class="at-r" data-field="publicidad">Publicidad</th><th class="at-r" data-field="acos">ACOS</th><th class="at-r" data-field="tacos">TACOS</th></tr></thead>
@@ -201,7 +255,7 @@
 
     <div class="at-card" id="amz-productos">
       <h3>Por referencia, en diciembre</h3>
-      <p class="at-sub">Lo vendido y lo invertido en cada ASIN el último mes leído, del 1 al 16/12. «Estado» es lo que dice Merchant Spring sobre la Buy Box: Winner es que la tenemos, No Winner que no.</p>
+      <p class="at-sub">Lo vendido (sin IVA) y lo invertido en cada ASIN en diciembre, del export por referencia que envió Decada el 22/12; la última venta registrada es del 21/12. Solo aparecen las cuatro referencias con venta en el mes. «Estado» es lo que dice Merchant Spring sobre la Buy Box: Winner es que la tenemos, No Winner que no, y Losing to Others que la tiene otro vendedor.</p>
       <div class="at-tw">
         <table class="at-tabla" data-source="amazon_ultimo" data-row-key="asin">
           <thead><tr><th data-field="producto">Referencia</th><th class="at-r" data-field="uds">Uds</th><th class="at-r" data-field="ventas">Ventas</th><th class="at-r" data-field="publicidad">Publicidad</th><th class="at-r" data-field="clics">Clics</th><th class="at-r" data-field="stock">Stock</th><th data-field="estado">Estado</th></tr></thead>
@@ -225,6 +279,7 @@
     <div class="at-subtabs" id="b2b-subtabs" role="tablist">
       <button type="button" data-s="b2b-resumen" class="on">Facturación</button>
       <button type="button" data-s="b2b-precios">Precios</button>
+      <button type="button" data-s="b2b-catalogo">Catálogo</button>
       <button type="button" data-s="b2b-plan">Plan</button>
     </div>
 
@@ -237,7 +292,7 @@
       </div>
       <div class="at-card">
         <h3>Facturación por ecommerce</h3>
-        <p class="at-sub">2026 hasta el corte del último export de Wolf (16/12) frente al año completo de 2025.</p>
+        <p class="at-sub">2026 hasta el corte del último export de Wolf (22/12) frente al año completo de 2025.</p>
         <div class="at-tw">
           <table class="at-tabla" data-source="b2b_clientes" data-row-key="cliente">
             <thead><tr><th data-field="cliente">Ecommerce</th><th data-field="razon_social">Razón social</th><th class="at-r" data-field="v26">2026</th><th class="at-r" data-field="v25">2025</th><th class="at-r" data-field="var">Variación</th><th data-field="estrategia">Situación</th></tr></thead>
@@ -249,14 +304,14 @@
 
     <div id="b2b-precios" hidden>
       <div class="at-kpis">
-        <div class="at-kpi at-acc"><div class="at-k">Incumplimiento de mercado</div><div class="at-v dash-skeleton" data-draw="p_pct">—</div><div class="at-d dash-skeleton" data-draw="p_fecha">—</div></div>
-        <div class="at-kpi"><div class="at-k">Ofertas analizadas</div><div class="at-v dash-skeleton" data-draw="p_ofertas">—</div><div class="at-d dash-skeleton" data-draw="p_incumplen">—</div></div>
-        <div class="at-kpi"><div class="at-k">Operadores fuera de norma</div><div class="at-v dash-skeleton" data-draw="p_fuera">—</div><div class="at-d">por debajo de la tolerancia</div></div>
-        <div class="at-kpi"><div class="at-k">Operadores seguidos</div><div class="at-v dash-skeleton" data-draw="p_nops">—</div><div class="at-d">a diario en el radar</div></div>
+        <div class="at-kpi at-acc"><div class="at-k">Incumplimiento medio del mes</div><div class="at-v dash-skeleton" data-draw="p_pct">—</div><div class="at-d dash-skeleton" data-draw="p_fecha">—</div></div>
+        <div class="at-kpi"><div class="at-k">Ofertas por sesión</div><div class="at-v dash-skeleton" data-draw="p_ofertas">—</div><div class="at-d dash-skeleton" data-draw="p_incumplen">—</div></div>
+        <div class="at-kpi"><div class="at-k">Operadores fuera de norma</div><div class="at-v dash-skeleton" data-draw="p_fuera">—</div><div class="at-d">en Alerta o Recuperar en la media del mes</div></div>
+        <div class="at-kpi"><div class="at-k">Operadores seguidos</div><div class="at-v dash-skeleton" data-draw="p_nops">—</div><div class="at-d">no bloqueados, en el radar diario</div></div>
       </div>
       <div class="at-card" id="precios-evolucion">
         <h3>Evolución del % medio sobre PVP</h3>
-        <p class="at-sub">Un trazo por operador. Por debajo de la línea de tolerancia se incumple el acuerdo con Atache.</p>
+        <p class="at-sub">Un trazo por operador. Por debajo de la línea de tolerancia se incumple el acuerdo con Atache. El radar enseña solo los 11 operadores no bloqueados; Aquatherapia, Farmasky y Farmacias Direct se siguen registrando, pero no se pintan aquí.</p>
         <div class="at-chart" data-draw="p_serie" data-source="precios_operadores"></div>
       </div>
       <div class="at-card" id="precios-posicion">
@@ -266,13 +321,45 @@
       </div>
       <div class="at-card" id="precios-radar">
         <h3>Detalle por operador</h3>
-        <p class="at-sub">Media acumulada del mes en curso. «Días» es cuántas lecturas entran en la media.</p>
+        <p class="at-sub">Media acumulada del mes en curso, solo de los operadores no bloqueados. «Días» es cuántas lecturas entran en la media.</p>
         <div class="at-tw">
           <table class="at-tabla" data-source="precios_mes" data-row-key="operador">
             <thead><tr><th data-field="operador">Operador</th><th class="at-r" data-field="dias">Días</th><th class="at-r" data-field="skus">SKUs</th><th class="at-r" data-field="pct_medio">% medio</th><th class="at-r" data-field="pct_fuera">% fuera</th><th data-field="estado">Estado</th></tr></thead>
             <tbody data-draw="p_radar"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <div id="b2b-catalogo" hidden>
+      <div class="at-kpis">
+        <div class="at-kpi at-acc"><div class="at-k">Referencias en el canal</div><div class="at-v dash-skeleton" data-draw="ce_nrefs">—</div><div class="at-d">distintas, compradas en 2026</div></div>
+        <div class="at-kpi"><div class="at-k">Quien más catálogo tiene</div><div class="at-v dash-skeleton" data-draw="ce_top">—</div><div class="at-d dash-skeleton" data-draw="ce_top_cob">—</div></div>
+        <div class="at-kpi"><div class="at-k">Quien menos</div><div class="at-v dash-skeleton" data-draw="ce_bajo">—</div><div class="at-d dash-skeleton" data-draw="ce_bajo_cob">—</div></div>
+        <div class="at-kpi"><div class="at-k">Cobertura media</div><div class="at-v dash-skeleton" data-draw="ce_media">—</div><div class="at-d">del catálogo del canal</div></div>
+      </div>
+
+      <div class="at-card" id="cat-cobertura">
+        <h3>Cuánto catálogo tiene cada uno</h3>
+        <p class="at-sub">De las referencias que se mueven en el canal, cuántas compra cada ecommerce y cuántas no. «Valor de los huecos» es lo que esas referencias que le faltan facturan en el resto del canal: es el tamaño de la conversación que se puede tener con esa cuenta, no una previsión de venta.</p>
+        <div class="at-tw">
+          <table class="at-tabla" data-source="catalogo_cobertura" data-row-key="cliente">
+            <thead><tr><th data-field="cliente">Ecommerce</th><th class="at-r" data-field="refs">Referencias</th><th class="at-r" data-field="cobertura">Cobertura</th><th class="at-r" data-field="compra">Compró en 2026</th><th class="at-r" data-field="huecos">Huecos</th><th class="at-r" data-field="valor_huecos">Valor de los huecos</th><th data-field="top_hueco">El hueco más grande</th></tr></thead>
+            <tbody data-draw="ce_cobertura"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="at-card" id="cat-matriz">
+        <h3>Referencia a referencia, quién la compra y quién no</h3>
+        <p class="at-sub">Ordenado por lo que cada referencia factura en el conjunto del canal. Una celda vacía es un hueco de catálogo: ese ecommerce no ha comprado esa referencia en 2026. Cuanto más arriba esté la fila y más llena esté, más claro es el argumento para proponérsela a quien falta. Solo referencias: los packs, las promociones temporales y los sobres de muestra quedan fuera.</p>
+        <div class="at-tw">
+          <table class="at-tabla" data-source="catalogo_ecom" data-row-key="producto">
+            <thead><tr><th data-field="producto">Referencia</th><th class="at-r" data-field="total">Valor en el canal</th><th class="at-r" data-field="n">La tienen</th><th class="at-r" data-field="bemion">Bemion</th><th class="at-r" data-field="fbarata">F. Barata</th><th class="at-r" data-field="atida">Atida</th><th class="at-r" data-field="farma2go">Farma2Go</th><th class="at-r" data-field="dermofarma">Dermofarma</th><th class="at-r" data-field="naturitas">Naturitas</th><th class="at-r" data-field="promofarma">Promofarma</th></tr></thead>
+            <tbody data-draw="ce_matriz"></tbody>
+          </table>
+        </div>
+        <p class="at-sub" style="margin:16px 0 0">Sale de Wolf, del informe de facturación agrupada por artículo, un pase por cliente, con el año 2026 completo. La suma de cada cliente cuadra al céntimo con su facturación. No está conectado en vivo: se actualiza cuando vuelva a sacarlo.</p>
       </div>
     </div>
 
@@ -284,7 +371,7 @@
       </div>
       <div class="at-card">
         <h3>Calendario de acciones 2026–2027</h3>
-        <p class="at-sub">Todas las acciones del calendario promocional, por fecha, en vivo desde Drive. «Con Atache» = Sí es acción conjunta o cofinanciada con la marca; No es acción propia del ecommerce. <a href="https://docs.google.com/spreadsheets/d/1iZ-g5vSGMlulXRFnTxK-gSMdoe4Mq0bd6e2ju0ekO-I/edit" target="_blank" rel="noopener"><b>Abrir el calendario en Drive →</b></a></p>
+        <p class="at-sub">Todas las acciones del calendario promocional, por fecha, en vivo desde Drive. «Con Atache» = Sí es acción conjunta o cofinanciada con la marca; No es acción propia del ecommerce. Las cuentas bloqueadas no salen aquí, aunque sigan en el Excel de Drive. <a href="https://docs.google.com/spreadsheets/d/1iZ-g5vSGMlulXRFnTxK-gSMdoe4Mq0bd6e2ju0ekO-I/edit" target="_blank" rel="noopener"><b>Abrir el calendario en Drive →</b></a></p>
         <div class="at-tw">
           <table class="at-tabla" data-source="plan_acciones" data-row-key="ecommerce,accion">
             <thead><tr><th data-field="ecommerce">Ecommerce</th><th data-field="accion">Acción</th><th data-field="canal">Canal</th><th data-field="inicio">Inicio</th><th data-field="fin">Fin</th><th data-field="estado">Estado</th><th data-field="con_atache">Con Atache</th></tr></thead>
@@ -299,16 +386,16 @@
   <section id="ecommerces" class="at-view" hidden>
     <div class="at-eyebrow">Cartera</div>
     <h2 class="at-h2">Ecommerces</h2>
-    <p class="at-lead">Una ficha por cuenta, con su facturación, su situación comercial y su posición de precio.</p>
-    <div data-draw="eco_detalle"></div>
+    <p class="at-lead">Una ficha por cuenta, con su facturación, su situación comercial y su posición de precio. Son los mismos once operadores que sigue el radar de precios: los ocho con los que colaboramos más IUNatural, Satisfarma y Parafarmacia Campoamor, que vigilamos de precio aunque no haya colaboración. Las tres cuentas bloqueadas solo aparecen en facturación.</p>
+    <div data-draw="eco_detalle" data-source="b2b_gestion"></div>
   </section>
 
-  <section id="ec-farma2go" class="at-view" hidden><div data-draw="ficha_farma2go"></div></section>
-  <section id="ec-fb" class="at-view" hidden><div data-draw="ficha_fb"></div></section>
-  <section id="ec-naturitas" class="at-view" hidden><div data-draw="ficha_naturitas"></div></section>
-  <section id="ec-bemion" class="at-view" hidden><div data-draw="ficha_bemion"></div></section>
-  <section id="ec-promofarma" class="at-view" hidden><div data-draw="ficha_promofarma"></div></section>
-  <section id="ec-atida" class="at-view" hidden><div data-draw="ficha_atida"></div></section>
+  <section id="ec-farma2go" class="at-view" hidden><div data-draw="ficha_farma2go" data-source="b2b_gestion"></div></section>
+  <section id="ec-fb" class="at-view" hidden><div data-draw="ficha_fb" data-source="b2b_gestion"></div></section>
+  <section id="ec-naturitas" class="at-view" hidden><div data-draw="ficha_naturitas" data-source="b2b_gestion"></div></section>
+  <section id="ec-bemion" class="at-view" hidden><div data-draw="ficha_bemion" data-source="b2b_gestion"></div></section>
+  <section id="ec-promofarma" class="at-view" hidden><div data-draw="ficha_promofarma" data-source="b2b_gestion"></div></section>
+  <section id="ec-atida" class="at-view" hidden><div data-draw="ficha_atida" data-source="b2b_gestion"></div></section>
 
   <!-- ============ OTROS ============ -->
   <section id="otros" class="at-view" hidden>
@@ -342,14 +429,14 @@
         </div>
         <div>
           <h4 style="margin:0 0 4px">📧 Comunicaciones con e-retailers · en seguimiento</h4>
-          <p class="at-sub">Del 15/03 al 16/12/2026: 13 e-retailers · 162 conversaciones · 491 correos enviados y 546 recibidos (buzón eretail@atache.com). Cuatro cuentas concentran el 66% del esfuerzo comercial, y hay 22 conversaciones abiertas esperando respuesta nuestra. <a href="https://drive.google.com/file/d/1DNhwB3sPWI_henqnb2ZSAo4XfXows5JS/view" target="_blank" rel="noopener">Abrir el Excel de comunicaciones →</a> · <a href="https://drive.google.com/file/d/1Qcij3PD7wQpRZORbUppqclr0qAGV_LSP/view" target="_blank" rel="noopener">Resumen del informe →</a></p>
+          <p class="at-sub">Del 15/03 al 22/12/2026: 13 e-retailers · 171 conversaciones · 497 correos enviados y 567 recibidos (buzón ecommerce@atache.com, que recibe también lo de eretail@). Cuatro cuentas concentran dos tercios del esfuerzo comercial, y hay 18 conversaciones abiertas esperando respuesta nuestra. <a href="https://drive.google.com/file/d/1DNhwB3sPWI_henqnb2ZSAo4XfXows5JS/view" target="_blank" rel="noopener">Abrir el Excel de comunicaciones →</a> · <a href="https://drive.google.com/file/d/1Qcij3PD7wQpRZORbUppqclr0qAGV_LSP/view" target="_blank" rel="noopener">Resumen del informe →</a></p>
         </div>
       </div>
     </div>
 
     <div class="at-kpis" id="otros-kpis">
       <div class="at-kpi at-acc"><div class="at-k">E-retailers con contacto</div><div class="at-v dash-skeleton" data-draw="c_neret">—</div><div class="at-d dash-skeleton" data-draw="c_nconv">—</div></div>
-      <div class="at-kpi"><div class="at-k">Correos enviados</div><div class="at-v dash-skeleton" data-draw="c_env">—</div><div class="at-d">del 15/03 al 16/12/2026</div></div>
+      <div class="at-kpi"><div class="at-k">Correos enviados</div><div class="at-v dash-skeleton" data-draw="c_env">—</div><div class="at-d">del 15/03 al 22/12/2026</div></div>
       <div class="at-kpi"><div class="at-k">Decisiones pendientes</div><div class="at-v dash-skeleton" data-draw="c_ndec">—</div><div class="at-d dash-skeleton" data-draw="c_nurg">—</div></div>
       <div class="at-kpi"><div class="at-k">Concentración del esfuerzo</div><div class="at-v dash-skeleton" data-draw="c_conc">—</div><div class="at-d">en las cuatro cuentas con más correos</div></div>
     </div>
@@ -367,7 +454,7 @@
 
     <div class="at-card" id="otros-comunicaciones">
       <h3>Comunicaciones con e-retailers</h3>
-      <p class="at-sub">Historial del buzón eretail@atache.com del 15/03 al 16/12/2026, con lo último de cada cuenta. Cuenta conversaciones reales; los avisos automáticos de pedidos y de calendario van aparte. «Nos toca» son las conversaciones abiertas que esperan respuesta nuestra, no suya. <a href="https://drive.google.com/file/d/1DNhwB3sPWI_henqnb2ZSAo4XfXows5JS/view" target="_blank" rel="noopener"><b>Abrir el Excel en Drive →</b></a></p>
+      <p class="at-sub">Historial del buzón ecommerce@atache.com, que recibe también lo de eretail@, del 15/03 al 22/12/2026, con lo último de cada cuenta. Están todas las cuentas, también las bloqueadas: es el registro de lo que se ha escrito. Cuenta conversaciones reales; los avisos automáticos de pedidos y de calendario van aparte. «Nos toca» son las conversaciones abiertas que esperan respuesta nuestra, no suya. <a href="https://drive.google.com/file/d/1DNhwB3sPWI_henqnb2ZSAo4XfXows5JS/view" target="_blank" rel="noopener"><b>Abrir el Excel en Drive →</b></a></p>
       <div class="at-tw">
         <table class="at-tabla" data-source="comunicaciones" data-row-key="eretailer">
           <thead><tr><th data-field="eretailer">E-retailer</th><th class="at-r" data-field="conversaciones">Conv.</th><th class="at-r" data-field="enviados">Enviados</th><th class="at-r" data-field="recibidos">Recibidos</th><th class="at-r" data-field="en_nuestro_tejado">Nos toca</th><th data-field="situacion">Situación</th></tr></thead>
@@ -378,7 +465,7 @@
 
     <div class="at-card" id="otros-catalogo">
       <h3>Catálogo y tarifa por e-retailer</h3>
-      <p class="at-sub"><b>Publicadas</b> es el recuento web a web del 16/12: packs cuentan 1 y cada tamaño cuenta aparte. <b>Vigiladas</b> son las que Boardfy tiene emparejadas y controla de precio. <b>En norma</b> y <b>Fuera</b> se miden solo sobre las vigiladas, no sobre el total publicado. Dentro de norma = precio igual o superior al PVP oficial menos el 10% de tolerancia; vender por encima del PVP no penaliza.</p>
+      <p class="at-sub"><b>Publicadas</b> es el recuento web a web, sin fecha de corte fija: packs cuentan 1 y cada tamaño cuenta aparte. <b>Vigiladas</b> son las que Boardfy tiene emparejadas y controla de precio. <b>En norma</b> y <b>Fuera</b> se miden solo sobre las vigiladas, no sobre el total publicado. Dentro de norma = precio igual o superior al PVP oficial menos el 10% de tolerancia; vender por encima del PVP no penaliza.</p>
       <p class="at-sub" style="margin:4px 0 0"><b>De 568 referencias publicadas en los siete operadores medidos, Boardfy solo vigila 255: el 44,9%.</b> Donde el radar dice que un operador va limpio, lo dice sobre menos de la mitad de su escaparate. Farmacia Barata, Farmacias Direct, Naturitas y los vendedores independientes quedan pendientes de recuento: Naturitas tiene verificación anti-bot y el resto bloquea la lectura automática.</p>
       <div class="at-tw">
         <table class="at-tabla" data-source="catalogo" data-row-key="eretailer">
@@ -429,6 +516,7 @@
 <script src="core.js"></script>
 <script src="ficha_data.js"></script>
 <script src="views.js"></script>
+
 </div>
 </body>
 </html>

@@ -1,6 +1,3 @@
-/* Copiado del panel interno sin cambios, salvo el envoltorio de estas dos
-   líneas: en el panel cada script corre en su propio ámbito y aquí son
-   ficheros sueltos que compartirían el global. */
 (function () {
 /* Atache · panel multicanal. Formato, lectura de Shopify, cálculos y navegación. */
 const A = (window.A = {});
@@ -162,7 +159,12 @@ dash.loader('plan_acciones', {
         estado: texto(r, 'estado'), coste: importe(texto(r, 'coste')),
         con_atache: texto(r, 'con_atache'), notas: texto(r, 'notas'),
       }));
-    return { columns: Object.keys(campos), rows };
+    /* Las cuentas bloqueadas no salen en el calendario del panel: su facturación
+       sigue contando, pero no se les planifican acciones. En el Excel de Drive
+       siguen estando; esto solo las oculta aquí. */
+    const BLOQUEADOS = ['aquatherapia', 'farmasky', 'farmaciasdirect'];
+    const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    return { columns: Object.keys(campos), rows: rows.filter((r) => !BLOQUEADOS.includes(norm(r.ecommerce))) };
   },
 });
 
@@ -180,6 +182,30 @@ dash.calc('facturas_resumen', {
       pendiente: r2(facturas.filter((r) => es(r, 'pend')).reduce((t, r) => t + imp(r), 0)),
       pagado: r2(facturas.filter((r) => es(r, 'pag')).reduce((t, r) => t + imp(r), 0)),
     }];
+  },
+});
+
+/* ---------- la sección de Ecommerces ----------
+   La FACTURACIÓN del panel es la del canal online entero: no se quita ningún
+   cliente de los totales, de la serie mensual ni del reparto por cliente. Las
+   fichas una a una recogen a los mismos ONCE operadores que sigue el radar de
+   precios: los ocho con los que colaboramos (Bemion, Farmacia Barata, Farma2Go,
+   Promofarma, Naturitas, Atida, Dermofarma y DosFarma) más tres que vigilamos de
+   precio aunque no haya colaboración (IUNatural, Satisfarma y Parafarmacia
+   Campoamor). Fuera quedan solo las tres bloqueadas —Aquatherapia, Farmasky y
+   Farmacias Direct—, que aparecen únicamente en facturación. Para añadir o
+   quitar uno hay que tocar las dos listas SEGUIDOS de abajo: van escritas dentro
+   de cada función porque quien lee el panel ve su código tal cual. */
+dash.loader('b2b_gestion', {
+  description: 'Se queda con los once operadores que tienen ficha propia, los mismos del radar de precios: los ocho activos (Bemion, Farmacia Barata, Farma2Go, Promofarma, Naturitas, Atida, Dermofarma y DosFarma) más IUNatural, Satisfarma y Parafarmacia Campoamor, que se vigilan de precio sin colaboración. No afecta a la facturación, que es la del canal entero.',
+  fn: ({ answer }) => {
+    const ACTIVOS = ['bemion', 'farmaciabarata', 'farma2go', 'promofarma', 'naturitas', 'atida', 'dermofarma', 'dosfarma', 'iunatural', 'satisfarma', 'campoamor'];
+    const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const filas = (answer && answer.rows) || [];
+    return {
+      data: filas.filter((r) => { const n = norm(r.cliente); return ACTIVOS.some((a) => n.includes(a)); }),
+      meta: (answer && answer.meta) || undefined,
+    };
   },
 });
 
@@ -248,6 +274,63 @@ dash.calc('web_resumen', {
   },
 });
 
+dash.calc('web_ads_mensual', {
+  title: 'Google Ads mes a mes',
+  description: 'Suma las campañas de cada mes (inversión, valor de conversión, conversiones, clics e impresiones), calcula el ROAS (valor de conversión entre inversión) y el coste por conversión, y cruza la inversión con las ventas netas de la web de ese mismo mes para saber qué parte de la venta se va en anuncios.',
+  inputs: ['web_ads', 'web_mensual'],
+  fn: (webAds, webMensual) => {
+    webMensual = Array.isArray(webMensual) ? webMensual : [];
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const ventasWeb = (ym) => webMensual
+      .filter((r) => String(r.month).slice(0, 7) === ym && ['Online Store', 'Shop'].includes(r.sales_channel))
+      .reduce((t, r) => t + (+r.net_sales || 0), 0);
+    const acc = {};
+    webAds.forEach((r) => {
+      const o = acc[r.ym] || (acc[r.ym] = { ym: r.ym, mes: r.mes, inversion: 0, valor_conv: 0, conversiones: 0, clics: 0, impresiones: 0 });
+      o.inversion += +r.inversion || 0;
+      o.valor_conv += +r.valor_conv || 0;
+      o.conversiones += +r.conversiones || 0;
+      o.clics += +r.clics || 0;
+      o.impresiones += +r.impresiones || 0;
+    });
+    return Object.values(acc).sort((a, b) => a.ym.localeCompare(b.ym)).map((o) => {
+      const ventas = ventasWeb(o.ym);
+      return {
+        ym: o.ym, mes: o.mes,
+        inversion: r2(o.inversion), valor_conv: r2(o.valor_conv),
+        conversiones: r2(o.conversiones), clics: o.clics, impresiones: o.impresiones,
+        roas: o.inversion ? Math.round(o.valor_conv / o.inversion * 100) / 100 : null,
+        cpc: o.clics ? Math.round(o.inversion / o.clics * 100) / 100 : null,
+        coste_conv: o.conversiones ? r2(o.inversion / o.conversiones) : null,
+        ventas_web: ventas ? r2(ventas) : null,
+        peso: ventas ? Math.round(o.inversion / ventas * 1000) / 10 : null,
+      };
+    });
+  },
+});
+
+dash.calc('web_ads_resumen', {
+  title: 'Google Ads: totales',
+  description: 'Totales de la cuenta de Google Ads desde que arrancó: inversión, valor de conversión, ROAS, conversiones, clics y CPC medio, y qué parte de las ventas netas de la web se ha invertido en anuncios en esos mismos meses.',
+  inputs: ['web_ads_mensual'],
+  fn: (webAdsMensual) => {
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const s = (k) => webAdsMensual.reduce((t, r) => t + (+r[k] || 0), 0);
+    const inv = s('inversion'), val = s('valor_conv'), cl = s('clics'), conv = s('conversiones');
+    const ventas = webAdsMensual.reduce((t, r) => t + (+r.ventas_web || 0), 0);
+    return [{
+      inversion: r2(inv), valor_conv: r2(val), conversiones: r2(conv), clics: cl,
+      impresiones: s('impresiones'),
+      roas: inv ? Math.round(val / inv * 100) / 100 : null,
+      cpc: cl ? Math.round(inv / cl * 100) / 100 : null,
+      coste_conv: conv ? r2(inv / conv) : null,
+      ventas_web: ventas ? r2(ventas) : null,
+      peso: ventas ? Math.round(inv / ventas * 1000) / 10 : null,
+      n_meses: webAdsMensual.length,
+    }];
+  },
+});
+
 dash.calc('b2b_resumen', {
   title: 'B2B: cifras del canal',
   description: 'Totales de la cartera de ecommerce: facturación 2026 y 2025, cuántos facturan, cuántos son altas nuevas y cuál pesa más.',
@@ -286,27 +369,35 @@ dash.calc('estrategia_reparto', {
 });
 
 dash.calc('b2b_comparativa', {
-  title: 'B2B 2026 vs 2025 (dos cortes)',
-  description: 'Comparativa interanual del B2B en dos periodos: enero-noviembre (meses cerrados) y YTD a la fecha del último export de Wolf, con diciembre de 2025 prorrateado a esos mismos días para que la comparación sea justa.',
-  inputs: ['b2b_mensual'],
-  fn: (m) => {
-    /* Fecha del último export de Wolf que se ha cargado en el panel.
-       ACTUALIZAR AQUÍ al subir un export nuevo: de aquí salen la etiqueta del
-       corte y el prorrateo de diciembre de 2025. */
-    const CORTE = '2026-12-16';
-    const diaCorte = Number(CORTE.slice(8, 10));
-    const DIAS_DIC = 31;
-    const s = (k, hasta) => m.filter((r) => r.mes <= hasta).reduce((t, r) => t + (+r[k] || 0), 0);
+  title: 'B2B 2026 vs 2025 (tres cortes)',
+  description: 'Comparativa interanual del B2B del canal online entero, todos los clientes incluidos, en tres periodos: enero-noviembre (meses cerrados), del 1 al 22 de diciembre (mismo corte en los dos años) y el año hasta ese corte. Las tres cifras de 2025 son reales, leídas de Wolf; no hay nada prorrateado.',
+  inputs: ['b2b_mensual', 'b2b_corte_dic'],
+  fn: (b2bMensual, b2bCorteDic) => {
+    const CORTE = 22;
     const r2 = (x) => Math.round(x * 100) / 100;
     const pc = (a, b) => (b ? Math.round((a / b - 1) * 1000) / 10 : null);
-    const en26 = s('v26', 11), en25 = s('v25', 11);
-    const ytd26 = s('v26', 12);
-    const dic25 = (m.find((r) => r.mes === 12) || {}).v25 || 0;
-    const ytd25 = en25 + dic25 * (diaCorte / DIAS_DIC);
+    const s = (k) => b2bMensual.filter((r) => r.mes <= 11).reduce((t, r) => t + (+r[k] || 0), 0);
+    const sd = (k) => b2bCorteDic.reduce((t, r) => t + (+r[k] || 0), 0);
+    const en26 = s('v26'), en25 = s('v25');
+    const d26 = sd('v26'), d25 = sd('v25');
     return [
       { periodo: 'Enero – noviembre', nota: 'meses cerrados', v26: r2(en26), v25: r2(en25), var: pc(en26, en25), est: false },
-      { periodo: 'YTD a ' + diaCorte + ' dic', nota: 'dic 2025 prorrateado a ' + diaCorte + ' días', v26: r2(ytd26), v25: r2(ytd25), var: pc(ytd26, ytd25), est: true },
+      { periodo: '1 – ' + CORTE + ' de diciembre', nota: 'mismo corte en los dos años', v26: r2(d26), v25: r2(d25), var: pc(d26, d25), est: false },
+      { periodo: 'Año hasta el ' + CORTE + ' de diciembre', nota: 'enero a noviembre más el corte de diciembre', v26: r2(en26 + d26), v25: r2(en25 + d25), var: pc(en26 + d26, en25 + d25), est: false },
     ];
+  },
+});
+
+dash.calc('b2b_dic_detalle', {
+  title: 'Del 1 al 22 de diciembre, ecommerce a ecommerce',
+  description: 'Lo facturado por cada cliente del canal online entre el 1 y el 22 de diciembre, en 2026 y en 2025, con la diferencia en euros. Quien no facturó en uno de los dos años va a cero; quien no facturó en ninguno no sale.',
+  inputs: ['b2b_corte_dic'],
+  fn: (b2bCorteDic) => {
+    const r2 = (x) => Math.round(x * 100) / 100;
+    return b2bCorteDic
+      .map((r) => ({ cliente: r.cliente, v26: +r.v26 || 0, v25: +r.v25 || 0, dif: r2((+r.v26 || 0) - (+r.v25 || 0)) }))
+      .filter((r) => r.v26 || r.v25)
+      .sort((a, b) => b.v26 - a.v26 || b.v25 - a.v25);
   },
 });
 
@@ -331,13 +422,17 @@ dash.calc('precios_hoy', {
 
 dash.calc('precios_mes', {
   title: 'Posición media del mes por operador',
-  description: 'Media del mes en curso (todos los días con informe de ese mes) del % sobre PVP y del % fuera de norma, por operador. Semáforo por el % medio: Bajo control > -12%, Recuperar -12% a -20%, Alerta < -20%.',
+  description: 'Media del mes en curso (todos los días con informe de ese mes) del % sobre PVP y del % fuera de norma, por operador. Semáforo por el % medio: Bajo control > -12%, Recuperar -12% a -20%, Alerta < -20%. Solo los 11 operadores no bloqueados: Aquatherapia, Farmasky y Farmacias Direct se siguen registrando en la fuente, pero no se muestran en el radar.',
   inputs: ['precios_operadores'],
   fn: (precios) => {
+    /* El radar enseña solo los operadores con los que se trabaja hoy. Los
+       bloqueados siguen en la fuente y en el seguimiento interno, pero no se
+       pintan aquí. Para añadir o quitar uno, toca esta lista. */
+    const BLOQUEADOS = ['Aquatherapia', 'Farmasky', 'Farmacias Direct'];
     if (!precios.length) return [];
     const mes = precios.reduce((m, r) => (r.fecha > m ? r.fecha : m), '').slice(0, 7);
     const acc = {};
-    precios.filter((r) => String(r.fecha).slice(0, 7) === mes).forEach((r) => {
+    precios.filter((r) => String(r.fecha).slice(0, 7) === mes && !BLOQUEADOS.includes(r.operador)).forEach((r) => {
       const o = acc[r.operador] || (acc[r.operador] = { operador: r.operador, sm: 0, sf: 0, n: 0, skus: 0 });
       o.sm += +r.pct_medio || 0; o.sf += +r.pct_fuera || 0; o.n += 1; o.skus = Math.max(o.skus, +r.skus || 0);
     });
@@ -349,6 +444,28 @@ dash.calc('precios_mes', {
   },
 });
 
+dash.calc('precios_mes_canal', {
+  title: 'Cumplimiento del canal, media del mes',
+  description: 'Media de todas las sesiones del mes en curso: ofertas analizadas por sesión, cuántas incumplen y el porcentaje medio de incumplimiento. El panel enseña la media del mes y no la lectura de un solo día, que sube y baja mucho.',
+  inputs: ['precios_canal'],
+  fn: (preciosCanal) => {
+    if (!preciosCanal.length) return [];
+    const mes = preciosCanal.reduce((m, r) => (r.fecha > m ? r.fecha : m), '').slice(0, 7);
+    const dias = preciosCanal.filter((r) => String(r.fecha).slice(0, 7) === mes)
+      .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
+    const n = dias.length;
+    if (!n) return [];
+    const s = (k) => dias.reduce((t, r) => t + (+r[k] || 0), 0);
+    return [{ mes,
+      dias: n,
+      ofertas: Math.round(s('ofertas') / n),
+      incumplen: Math.round(s('incumplen') / n),
+      pct_incumpl: Math.round(s('pct_incumpl') / n * 10) / 10,
+      pct_ultimo: dias[n - 1].pct_incumpl,
+      fecha_ultima: dias[n - 1].fecha }];
+  },
+});
+
 dash.calc('eco_fichas', {
   title: 'Ficha por ecommerce',
   description: 'Junta la facturación de cada ecommerce con su última lectura de precio del radar y con su gestión comercial, emparejando por nombre.',
@@ -357,7 +474,11 @@ dash.calc('eco_fichas', {
     const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const porPrecio = new Map(preciosHoy.map((p) => [norm(p.operador), p]));
     const porGestion = new Map(b2bGestion.map((g) => [norm(g.cliente), g]));
-    return b2bClientes.slice().sort((a, b) => (b.v26 || 0) - (a.v26 || 0)).map((c) => {
+    /* Los mismos once operadores que sigue el radar de precios. La facturación
+       del panel sigue siendo la del canal entero: esto no la toca. */
+    const ACTIVOS = ['bemion', 'farmaciabarata', 'farma2go', 'promofarma', 'naturitas', 'atida', 'dermofarma', 'dosfarma', 'iunatural', 'satisfarma', 'campoamor'];
+    const activo = (nombre) => { const n = norm(nombre); return ACTIVOS.some((a) => n.includes(a)); };
+    return b2bClientes.filter((c) => activo(c.cliente)).sort((a, b) => (b.v26 || 0) - (a.v26 || 0)).map((c) => {
       const n = norm(c.cliente);
       const p = porPrecio.get(n) || [...porPrecio.entries()].find(([k]) => k.includes(n) || n.includes(k))?.[1];
       const g = porGestion.get(n) || {};
@@ -367,6 +488,27 @@ dash.calc('eco_fichas', {
         estado: g.estado || null, interlocutor: g.interlocutor || null,
         ultima_reunion: g.ultima_reunion || null, proxima: g.proxima || null, detalle: g.detalle || null };
     });
+  },
+});
+
+dash.calc('catalogo_cobertura', {
+  title: 'Cobertura de catálogo por ecommerce',
+  description: 'Cuántas de las referencias que se mueven en el canal compra cada ecommerce, cuántas le faltan y cuánto facturan esas que le faltan en el resto del canal. Da una idea de dónde hay más recorrido para ampliar catálogo.',
+  inputs: ['catalogo_ecom'],
+  fn: (catalogo) => {
+    const CLI = [['bemion', 'Bemion'], ['fbarata', 'Farmacia Barata'], ['atida', 'Atida/Mifarma'],
+      ['farma2go', 'Farma2Go'], ['dermofarma', 'Dermofarma'], ['naturitas', 'Naturitas'],
+      ['promofarma', 'Promofarma']];
+    const n = catalogo.length;
+    return CLI.map(([k, nombre]) => {
+      const tiene = catalogo.filter((r) => r[k] != null);
+      const huecos = catalogo.filter((r) => r[k] == null);
+      return { cliente: nombre, refs: tiene.length, huecos: huecos.length,
+        cobertura: n ? Math.round(tiene.length / n * 1000) / 10 : null,
+        compra: Math.round(tiene.reduce((t, r) => t + (+r[k] || 0), 0) * 100) / 100,
+        valor_huecos: Math.round(huecos.reduce((t, r) => t + (+r.total || 0), 0) * 100) / 100,
+        top_hueco: huecos.length ? huecos[0].producto : '' };
+    }).sort((a, b) => b.refs - a.refs);
   },
 });
 
@@ -413,13 +555,13 @@ document.querySelectorAll('#b2b-subtabs').forEach((nav) => nav.addEventListener(
   const b = ev.target.closest('[data-s]');
   if (!b) return;
   nav.querySelectorAll('[data-s]').forEach((x) => { x.classList.toggle('on', x === b); });
-  ['b2b-resumen', 'b2b-precios', 'b2b-plan'].forEach((id) => {
+  ['b2b-resumen', 'b2b-precios', 'b2b-catalogo', 'b2b-plan'].forEach((id) => {
     document.querySelectorAll('#' + id).forEach((s) => { s.hidden = id !== b.dataset.s; });
   });
 }));
 window.addEventListener('beforeprint', () => {
   document.querySelectorAll('.at-view').forEach((s) => { s.hidden = false; });
-  ['b2b-resumen', 'b2b-precios', 'b2b-plan'].forEach((id) => {
+  ['b2b-resumen', 'b2b-precios', 'b2b-catalogo', 'b2b-plan'].forEach((id) => {
     document.querySelectorAll('#' + id).forEach((s) => { s.hidden = false; });
   });
 });
@@ -428,7 +570,7 @@ if (location.hash.length > 1) A.ir(decodeURIComponent(location.hash.slice(1)), f
 
 dash.calc('amazon_resumen', {
   title: 'Amazon: totales de sep-dic',
-  description: 'Suma los meses disponibles (sep-dic, con diciembre parcial a 16/12): ventas, unidades, publicidad y ventas atribuidas a anuncios. ACOS = publicidad / ventas atribuidas; peso de la publicidad = publicidad / ventas totales.',
+  description: 'Suma los meses disponibles (sep-dic, con diciembre parcial a 22/12): ventas, unidades, publicidad y ventas atribuidas a anuncios. ACOS = publicidad / ventas atribuidas; peso de la publicidad = publicidad / ventas totales.',
   inputs: ['amazon_mensual'],
   fn: (amazonMensual) => {
     const r2 = (x) => Math.round(x * 100) / 100;
@@ -451,4 +593,5 @@ dash.calc('amazon_ultimo', {
     return amazonProductos.filter((r) => r.ym === ultimo).sort((a, b) => b.ventas - a.ventas);
   },
 });
+
 })();
