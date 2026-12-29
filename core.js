@@ -89,6 +89,39 @@ const DESC_QL = 'Shopify devuelve la tabla dentro de tableData, con sus columnas
 dash.loader('web_mensual', { description: DESC_QL, fn: leerShopifyQL });
 dash.loader('web_canales', { description: DESC_QL, fn: leerShopifyQL });
 dash.loader('web_productos', { description: DESC_QL, fn: leerShopifyQL });
+dash.loader('web_descuentos', { description: DESC_QL, fn: leerShopifyQL });
+dash.loader('web_sesiones', { description: DESC_QL, fn: leerShopifyQL });
+dash.loader('web_origen', { description: DESC_QL, fn: leerShopifyQL });
+
+/* Los códigos de descuento no salen de ShopifyQL, que solo ve los que se han
+   llegado a usar, sino de la lista del Admin: así aparecen también los creados
+   con cero usos. */
+dash.loader('web_codigos', {
+  description: 'Recorre la respuesta del Admin hasta dar con la lista de descuentos y deja una fila por descuento con su código, su estado, sus fechas y las veces que se ha usado. Los descuentos automáticos de una app no traen nombre y se descartan.',
+  fn: ({ answer }) => {
+    const hallar = (x) => {
+      if (!x || typeof x !== 'object') return null;
+      if (x.discountNodes && Array.isArray(x.discountNodes.nodes)) return x.discountNodes.nodes;
+      for (const k of Object.keys(x)) { const r = hallar(x[k]); if (r) return r; }
+      return null;
+    };
+    const nodos = hallar(answer);
+    if (!nodos) throw new Error('El Admin de Shopify no ha devuelto la lista de descuentos.');
+    return nodos.map((n) => {
+      const d = n.discount || {};
+      const cods = (((d.codes || {}).nodes) || []).map((c) => c.code).filter(Boolean);
+      return {
+        codigo: cods.join(', ') || d.title || null,
+        titulo: d.title || null,
+        estado: d.status || null,
+        usos: d.asyncUsageCount == null ? null : Number(d.asyncUsageCount),
+        desde: d.startsAt || null,
+        hasta: d.endsAt || null,
+        automatico: !cods.length,
+      };
+    }).filter((r) => r.titulo);
+  },
+});
 
 /* ---------- Facturas: Excel de Drive (Google Sheets) en vivo ---------- */
 dash.loader('facturas', {
@@ -209,6 +242,24 @@ dash.loader('b2b_gestion', {
   },
 });
 
+/* ---------- Enviados desde eretail: solo para sumarlos al recuento ---------- */
+dash.loader('eretail_enviados', {
+  description: 'Lee la pestaña «Recuento panel» de la hoja de enviados de eretail@: una fila por correo, con la fecha en año-mes-día y el e-retailer al que iba. No trae destinatarios, asuntos ni texto.',
+  fn: ({ answer }) => {
+    const hallar = (x) => {
+      if (!x || typeof x !== 'object') return null;
+      if (Array.isArray(x.values)) return x.values;
+      for (const k of Object.keys(x)) { const r = hallar(x[k]); if (r) return r; }
+      return null;
+    };
+    const v = hallar(answer) || [];
+    const rows = v.slice(1)
+      .filter((r) => r && r[0])
+      .map((r) => ({ fecha: String(r[0] == null ? '' : r[0]).trim(), eretailer: String(r[1] == null ? '' : r[1]).trim() }));
+    return { columns: ['fecha', 'eretailer'], rows };
+  },
+});
+
 /* ---------- cálculos ---------- */
 dash.calc('panorama_mensual', {
   title: 'Ventas por mes y canal',
@@ -271,6 +322,95 @@ dash.calc('web_resumen', {
     return [{ net_sales: r2(net), gross_sales: r2(bruto), orders: ped, uds: s('net_items_sold'),
       ticket: ped ? r2(net / ped) : null, descuentos: r2(s('discounts')),
       descuento_pct: bruto ? Math.round(-s('discounts') / bruto * 1000) / 10 : null }];
+  },
+});
+
+dash.calc('web_descuentos_tabla', {
+  title: 'Descuentos de la web',
+  description: 'Deja fuera los códigos de prueba y autocompra (TESTKANADAS y Pruebaafiliacion), pasa a positivo el importe que Shopify devuelve en negativo, y calcula el descuento medio por pedido de cada código y su peso sobre todo lo descontado en el año. Un pedido con dos descuentos cuenta en las dos filas, así que los pedidos no se pueden sumar.',
+  inputs: ['web_descuentos'],
+  fn: (filas) => {
+    const FUERA = ['testkanadas', 'pruebaafiliacion'];
+    filas = (Array.isArray(filas) ? filas : [])
+      .filter((r) => !FUERA.includes(String(r.discount_title || '').trim().toLowerCase()));
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const total = filas.reduce((t, r) => t + Math.abs(+r.applied_discounts || 0), 0);
+    return filas.map((r) => {
+      const imp = Math.abs(+r.applied_discounts || 0);
+      const ped = +r.discounted_orders || 0;
+      return {
+        codigo: r.discount_title, importe: r2(imp), pedidos: ped,
+        medio: ped ? r2(imp / ped) : null,
+        peso: total ? Math.round((imp / total) * 1000) / 10 : null,
+      };
+    }).sort((a, b) => b.importe - a.importe);
+  },
+});
+
+dash.calc('web_codigos_tabla', {
+  title: 'Códigos de descuento creados',
+  description: 'Traduce el estado que devuelve Shopify, deja fuera los códigos de prueba y autocompra, y ordena poniendo delante los activos y, dentro de cada grupo, los más usados. Un código con cero usos es uno que se ha creado y todavía no ha usado nadie, así que no aparece en la tabla de descuentos aplicados.',
+  inputs: ['web_codigos'],
+  fn: (filas) => {
+    const FUERA = ['testkanadas', 'pruebaafiliacion'];
+    const ESTADO = { ACTIVE: 'Activo', EXPIRED: 'Caducado', SCHEDULED: 'Programado' };
+    const PESO = { ACTIVE: 0, SCHEDULED: 1, EXPIRED: 2 };
+    return (Array.isArray(filas) ? filas : [])
+      .filter((r) => !FUERA.includes(String(r.titulo || '').trim().toLowerCase()))
+      .map((r) => ({
+        codigo: r.codigo,
+        clase: r.automatico ? 'Automático' : 'Código',
+        estado: ESTADO[r.estado] || r.estado || '—',
+        usos: r.usos,
+        desde: r.desde,
+        hasta: r.hasta,
+        _p: PESO[r.estado] == null ? 3 : PESO[r.estado],
+      }))
+      .sort((a, b) => a._p - b._p || (b.usos || 0) - (a.usos || 0) || String(a.codigo).localeCompare(String(b.codigo)));
+  },
+});
+
+dash.calc('web_sesiones_mensual', {
+  title: 'Sesiones y conversión mes a mes',
+  description: 'Deja solo los meses en los que ya había tienda, pasa a porcentaje la tasa de conversión de Shopify (que viene como proporción) y cruza cada mes con los pedidos y las ventas netas de la tienda.',
+  inputs: ['web_sesiones', 'web_mensual'],
+  fn: (ses, webMensual) => {
+    ses = Array.isArray(ses) ? ses : [];
+    webMensual = Array.isArray(webMensual) ? webMensual : [];
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const deMes = (ym, campo) => webMensual
+      .filter((r) => String(r.month).slice(0, 7) === ym && ['Online Store', 'Shop'].includes(r.sales_channel))
+      .reduce((t, r) => t + (+r[campo] || 0), 0);
+    return ses.map((r) => {
+      const ym = String(r.month).slice(0, 7);
+      const n = +r.sessions || 0;
+      const ped = deMes(ym, 'orders');
+      return {
+        ym, mes: A.MES[+ym.slice(5, 7) - 1] || ym, sesiones: n,
+        conversion: r.conversion_rate == null ? null : Math.round(+r.conversion_rate * 10000) / 100,
+        pedidos: ped, net_sales: r2(deMes(ym, 'net_sales')),
+      };
+    }).filter((r) => r.sesiones > 0).sort((a, b) => a.ym.localeCompare(b.ym));
+  },
+});
+
+dash.calc('web_origen_tabla', {
+  title: 'Origen del tráfico de la web',
+  description: 'Traduce al castellano la etiqueta de origen que usa Shopify, junta en una sola fila las que acaban con el mismo nombre (Shopify devuelve el tráfico sin identificar en dos etiquetas distintas) y calcula qué parte del tráfico del año trae cada origen.',
+  inputs: ['web_origen'],
+  fn: (filas) => {
+    filas = Array.isArray(filas) ? filas : [];
+    const NOMBRE = { direct: 'Directo', search: 'Búsqueda', social: 'Redes sociales', email: 'Email', paid: 'Pago', referral: 'Enlaces de otras webs', agentic: 'Asistentes de IA', unknown: 'Sin identificar' };
+    const total = filas.reduce((t, r) => t + (+r.sessions || 0), 0);
+    const acc = {};
+    filas.forEach((r) => {
+      const nombre = NOMBRE[r.referrer_source] || r.referrer_source || 'Sin identificar';
+      acc[nombre] = (acc[nombre] || 0) + (+r.sessions || 0);
+    });
+    return Object.keys(acc).map((origen) => ({
+      origen, sesiones: acc[origen],
+      peso: total ? Math.round((acc[origen] / total) * 1000) / 10 : null,
+    })).sort((a, b) => b.sesiones - a.sesiones);
   },
 });
 
@@ -370,10 +510,10 @@ dash.calc('estrategia_reparto', {
 
 dash.calc('b2b_comparativa', {
   title: 'B2B 2026 vs 2025 (tres cortes)',
-  description: 'Comparativa interanual del B2B del canal online entero, todos los clientes incluidos, en tres periodos: enero-noviembre (meses cerrados), del 1 al 22 de diciembre (mismo corte en los dos años) y el año hasta ese corte. Las tres cifras de 2025 son reales, leídas de Wolf; no hay nada prorrateado.',
+  description: 'Comparativa interanual del B2B del canal online entero, todos los clientes incluidos, en tres periodos: enero-noviembre (meses cerrados), del 1 al 29 de diciembre (mismo corte en los dos años) y el año hasta ese corte. Las tres cifras de 2025 son reales, leídas de Wolf; no hay nada prorrateado.',
   inputs: ['b2b_mensual', 'b2b_corte_dic'],
   fn: (b2bMensual, b2bCorteDic) => {
-    const CORTE = 22;
+    const CORTE = 29;
     const r2 = (x) => Math.round(x * 100) / 100;
     const pc = (a, b) => (b ? Math.round((a / b - 1) * 1000) / 10 : null);
     const s = (k) => b2bMensual.filter((r) => r.mes <= 11).reduce((t, r) => t + (+r[k] || 0), 0);
@@ -389,8 +529,8 @@ dash.calc('b2b_comparativa', {
 });
 
 dash.calc('b2b_dic_detalle', {
-  title: 'Del 1 al 22 de diciembre, ecommerce a ecommerce',
-  description: 'Lo facturado por cada cliente del canal online entre el 1 y el 22 de diciembre, en 2026 y en 2025, con la diferencia en euros. Quien no facturó en uno de los dos años va a cero; quien no facturó en ninguno no sale.',
+  title: 'Del 1 al 29 de diciembre, ecommerce a ecommerce',
+  description: 'Lo facturado por cada cliente del canal online entre el 1 y el 29 de diciembre, en 2026 y en 2025, con la diferencia en euros. Quien no facturó en uno de los dos años va a cero; quien no facturó en ninguno no sale.',
   inputs: ['b2b_corte_dic'],
   fn: (b2bCorteDic) => {
     const r2 = (x) => Math.round(x * 100) / 100;
@@ -514,15 +654,27 @@ dash.calc('catalogo_cobertura', {
 
 dash.calc('comunicaciones_resumen', {
   title: 'Comunicaciones: totales',
-  description: 'Cuenta los e-retailers con contacto, sus conversaciones y correos enviados, y qué parte del esfuerzo se concentra en las cuatro cuentas con más correos.',
-  inputs: ['comunicaciones', 'decisiones'],
-  fn: (comunicaciones, decisiones) => {
-    const env = comunicaciones.reduce((t, r) => t + (+r.enviados || 0), 0);
+  description: 'Cuenta los e-retailers con contacto, sus conversaciones y correos enviados, y qué parte del esfuerzo se concentra en las cuatro cuentas con más correos. A los enviados del fichero les suma los que han salido de eretail@ a esos mismos e-retailers después de la fecha de corte del fichero, para que el total no se quede atrás entre actualizaciones.',
+  inputs: ['comunicaciones', 'decisiones', 'eretail_enviados'],
+  fn: (comunicaciones, decisiones, eretail_enviados) => {
+    const base = comunicaciones.reduce((t, r) => t + (+r.enviados || 0), 0);
+    const meta = dash.data('comunicaciones').meta || [];
+    const marca = (meta.find((m) => m && /corte eretail/i.test(String(m.label))) || {}).value || '';
+    const periodo = (meta.find((m) => m && /periodo/i.test(String(m.label))) || {}).value || '';
+    const d = /(\d{2})\/(\d{2})\/(\d{4})\s*$/.exec(String(periodo));
+    const corte = /^\d{4}-\d{2}-\d{2}$/.test(String(marca).trim())
+      ? String(marca).trim()
+      : (d ? d[3] + '-' + d[2] + '-' + d[1] : '');
+    const cuentan = new Set(comunicaciones.map((r) => String(r.eretailer || '').trim()));
+    const sueltos = corte
+      ? (eretail_enviados || []).filter((r) => r.fecha > corte && cuentan.has(r.eretailer)).length
+      : 0;
+    const env = base + sueltos;
     const top4 = comunicaciones.slice().sort((a, b) => b.enviados - a.enviados).slice(0, 4)
       .reduce((t, r) => t + r.enviados, 0);
     return [{ n_eret: comunicaciones.length,
       n_conv: comunicaciones.reduce((t, r) => t + (+r.conversaciones || 0), 0),
-      enviados: env, concentracion: env ? Math.round(top4 / env * 1000) / 10 : null,
+      enviados: env, concentracion: base ? Math.round(top4 / base * 1000) / 10 : null,
       n_dec: decisiones.length,
       n_urg: decisiones.filter((d) => d.prioridad === 'Urgente').length }];
   },
@@ -570,7 +722,7 @@ if (location.hash.length > 1) A.ir(decodeURIComponent(location.hash.slice(1)), f
 
 dash.calc('amazon_resumen', {
   title: 'Amazon: totales de sep-dic',
-  description: 'Suma los meses disponibles (sep-dic, con diciembre parcial a 22/12): ventas, unidades, publicidad y ventas atribuidas a anuncios. ACOS = publicidad / ventas atribuidas; peso de la publicidad = publicidad / ventas totales.',
+  description: 'Suma los meses disponibles (sep-dic, con diciembre parcial a 29/12): ventas, unidades, publicidad y ventas atribuidas a anuncios. ACOS = publicidad / ventas atribuidas; peso de la publicidad = publicidad / ventas totales.',
   inputs: ['amazon_mensual'],
   fn: (amazonMensual) => {
     const r2 = (x) => Math.round(x * 100) / 100;

@@ -4,7 +4,7 @@ Copia del panel interno para publicar y que la pueda ver Atache. Mismo HTML,
 mismo CSS y mismo JavaScript que el panel original; lo único que cambia es de
 dónde salen los datos.
 
-**Datos congelados el 22/12/2026 a las 16:45 (hora peninsular).** No se
+**Datos congelados el 29/12/2026 a las 17:05 (hora peninsular).** No se
 actualizan solos: para refrescarlos hay que volver a generar `datos.js`.
 
 ## Publicar
@@ -29,10 +29,27 @@ No hace falta servidor ni compilación: es HTML, CSS y JS planos.
 | `views.js` | Todos los dibujos: cifras, tablas y gráficos. Copia del panel. |
 | `ficha_data.js` | Fichas de e-retailer (versión de respaldo). Copia del panel. |
 | `dash.js` | Sustituto del entorno `dash`: sirve los datos congelados a los tres ficheros de arriba. |
-| `datos.js` | Las 19 fuentes del panel y el detalle de las fichas de e-retailer, todo congelado y embebido. |
+| `datos.js` | Las 23 fuentes del panel y el detalle de las fichas de e-retailer, todo congelado y embebido. |
 | `d3.v7.min.js` | La librería de gráficos (d3 7.9.2), incluida para no depender de internet. |
 
-## Novedades de esta versión (22/12/2026)
+## Novedades de esta versión (29/12/2026)
+
+- Todo el panel pasa a **corte del 29 de diciembre**: B2B y Amazon leídos ese
+  día, precios hasta la sesión del 29 y fichas de cuenta repasadas.
+- La facturación del canal sube a **280.331,02 €** en 2026 (+7,6 % sobre 2025
+  en el mismo corte). Del 1 al 29 de diciembre el canal lleva 18.648 €, un
+  -29,9 % frente a los 26.615 € del año pasado.
+- **Amazon, publicidad de una sola fuente**: septiembre, octubre y noviembre
+  venían de los informes de la agencia y no cuadraban con Merchant Spring. Se
+  han rehecho los tres meses leyéndolos en la herramienta, así que la columna
+  ya es comparable mes a mes.
+- **Catálogo por ecommerce** vuelto a sacar de Wolf el 29/12, un pase por cada
+  uno de los siete ecommerce: 119 referencias y la cobertura de cada cuenta.
+- Pestaña **Web**, tres tablas nuevas que salen de Shopify: los descuentos que
+  usan los clientes, todos los códigos creados (aunque nadie los haya usado
+  todavía) y las visitas con su conversión y su origen.
+
+## Novedades de la versión anterior (22/12/2026)
 
 - Pestaña nueva **B2B → Catálogo**: qué referencias compra cada ecommerce y
   cuáles no, con lo que factura cada una en el conjunto del canal.
@@ -52,7 +69,7 @@ No hace falta servidor ni compilación: es HTML, CSS y JS planos.
 
 - **Los datos no se mueven.** En el panel, Shopify y los dos Excel de Drive
   (facturas y calendario promocional) se leen en vivo cada vez que se abre.
-  Aquí es la última lectura, la del 22/12 a las 16:45.
+  Aquí es la última lectura, la del 29/12 a las 17:05.
 - Por eso, textos del panel como «en vivo desde el Excel de Drive» o
   «web en vivo» siguen ahí tal cual, pero en esta copia no aplican. Para eso
   está la banda de aviso de arriba (se quita borrando el `div.pe-aviso` de
